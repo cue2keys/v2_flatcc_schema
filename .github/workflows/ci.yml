@@ -1,0 +1,43 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    env:
+      FLATBUFFERS_VERSION: 25.9.23
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install generator toolchains
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake rsync
+          git clone --depth 1 --branch "v${FLATBUFFERS_VERSION}" https://github.com/google/flatbuffers.git .work/vendor/flatbuffers
+          cmake -S .work/vendor/flatbuffers -B .work/vendor/flatbuffers/build -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release -DFLATBUFFERS_BUILD_TESTS=OFF
+          cmake --build .work/vendor/flatbuffers/build --target flatc -j"$(nproc)"
+          git clone --depth 1 https://github.com/dvidelabs/flatcc.git .work/vendor/flatcc
+          (
+            cd .work/vendor/flatcc
+            ./scripts/initbuild.sh make
+            ./scripts/build.sh
+          )
+      - name: Validate repository shape
+        run: |
+          test -d schema
+          test -x tools/generate.sh
+      - name: Generate TypeScript and C outputs
+        run: |
+          ./tools/generate.sh \
+            --ts-out .out/generated/ts \
+            --c-out .out/generated/c \
+            --flatc-bin "$PWD/.work/vendor/flatbuffers/build/flatc" \
+            --flatcc-bin "$PWD/.work/vendor/flatcc/bin/flatcc"
+          test -f .out/generated/ts/pendant/v2.ts
+          test -f .out/generated/ts/module/v2.ts
+          test -f .out/generated/c/pendant/pendant_reader.h
+          test -f .out/generated/c/module/module_reader.h

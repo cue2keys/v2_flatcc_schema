@@ -1,0 +1,177 @@
+namespace Pendant.v2;
+
+enum ModuleType: ubyte {
+  UNKNOWN = 0,
+  V1_PCA9557_Keys4 = 1,
+  V1_PCA9557_Keys5 = 2,
+
+  V1_XL9555_Keys4 = 3,
+  V1_XL9555_Keys5 = 4,
+  V1_PCA9534A_RE = 5,
+
+  V2_Keys4 = 6,
+  V2_RE,
+  V2_MagKeys4,
+  I2C_MUX,
+  DISPLAY,
+
+  END
+}
+
+enum KBC_ParamID: ubyte {
+     KBC_VALUE_ID_START = 0,
+
+     KBC_mouse_layer_on,
+     KBC_mouse_layer_off_delay_ms,
+     KBC_all_keys_are_mouse_keys,
+     KBC_trackball_timeout,
+     KBC_rescan_i2c_on_read_error,
+     KBC_permissive_hold,
+     KBC_tapping_term_50ms,
+     KBC_display_mode,
+     KBC_led_base_mode,
+
+     KBC_tb_angle_1,
+     KBC_tb_drag_scroll_speed_magnification_1,
+     KBC_tb_cpi_step_1,
+     KBC_tb_invert_drag_scroll_x_1,
+     KBC_tb_invert_drag_scroll_y_1,
+
+     KBC_tb_angle_2,
+     KBC_tb_drag_scroll_speed_magnification_2,
+     KBC_tb_cpi_step_2,
+     KBC_tb_invert_drag_scroll_x_2,
+     KBC_tb_invert_drag_scroll_y_2,
+
+     KBC_tb_angle_3,
+     KBC_tb_drag_scroll_speed_magnification_3,
+     KBC_tb_cpi_step_3,
+     KBC_tb_invert_drag_scroll_x_3,
+     KBC_tb_invert_drag_scroll_y_3,
+
+     KBC_tb_angle_4,
+     KBC_tb_drag_scroll_speed_magnification_4,
+     KBC_tb_cpi_step_4,
+     KBC_tb_invert_drag_scroll_x_4,
+     KBC_tb_invert_drag_scroll_y_4,
+
+     KBC_re_resolution_1,
+     KBC_re_resolution_2,
+     KBC_re_resolution_3,
+     KBC_re_resolution_4,
+     KBC_re_resolution_5,
+     KBC_re_resolution_6,
+     KBC_re_resolution_7,
+     KBC_re_resolution_8,
+     KBC_re_resolution_9,
+     KBC_re_resolution_10,
+     KBC_re_resolution_11,
+     KBC_re_resolution_12,
+     KBC_re_resolution_13,
+     KBC_re_resolution_14,
+     KBC_re_resolution_15,
+     KBC_re_resolution_16,
+
+     KBC_magkey_data_bytes,
+
+     KBC_VALUE_ID_END,
+}
+
+enum HIDCommandValueID: ubyte {
+     // the first custom value must be larger than the last parameter id
+     START              = 100,
+     get_fw_version     = 101,
+     get_device_list    = 102,
+     update_i2c_address = 103,
+     rescan_i2c_devices = 104,
+     reset_all_params   = 105,
+     set_display_keypress_target = 106,
+     get_keypress      = 107,
+     get_magkey_config = 108,
+     set_magkey_config = 109,
+     get_trackball_connected = 110,
+}
+
+struct PktHeader {
+     command_id: ubyte;
+     channel_id: ubyte;
+     seq: ubyte;
+     value_id: ubyte;
+     data_length: ubyte;
+} 
+
+struct Pkt {
+     headers: PktHeader;
+     data: [ubyte:27];  // 32-5
+} 
+
+struct MultiPartPktAdditionalHeader {
+     part: ubyte;
+     total_parts: ubyte;
+}
+
+struct MultiPartPkt {
+     headers: PktHeader;
+     additional_headers: MultiPartPktAdditionalHeader;
+     data: [ubyte:25];  // 32-5-2
+} 
+
+struct DeviceItem {
+     ch: ubyte;
+     addr: ubyte;
+     type: ModuleType;
+     shift: ubyte;
+     uid: ulong;
+}
+
+/*
+Do not use table: to avoid malloc
+table DevicesInfo {
+     n: ubyte;
+     devices: [DeviceItem];
+}
+*/
+
+struct SetI2CAddrCmd {
+     ch: ubyte;
+     old_addr: ubyte;
+     new_addr: ubyte;
+}
+enum SetI2CAddrCmdErrorCode: ubyte {
+     SUCCESS = 0,
+     ADDRESS_UNCHANGED,
+     INVALID_NEW_ADDRESS,
+     ALREADY_IN_USE,
+     WRITE_FAILED,
+}
+struct SetI2CAddrCmdResponse {
+     success: bool;
+     error_code: SetI2CAddrCmdErrorCode;
+}
+
+struct GetKeypressCmd {
+     row: ubyte;
+     col: ubyte;
+}
+struct GetKeypressResponse {
+     value: ushort;
+     is_magkey: bool;
+}
+
+struct GetTrackballConnectedResponse {
+     count: ubyte;
+     flags: [ubyte:4];
+}
+
+struct SetMagkeyConfigCmd {
+     row: ubyte;
+     col: ubyte;
+     actuation: ushort;
+     reset: ushort;
+     rapid_trigger_enable: bool;
+}
+
+struct SetDisplayKeypressTargetCmd {
+     keypress_row: ubyte;
+     keypress_col: ubyte;
+}

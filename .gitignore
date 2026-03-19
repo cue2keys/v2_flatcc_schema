@@ -1,0 +1,28 @@
+# macOS
+.DS_Store
+
+# agent / assistant local files
+.agents/
+.claude/
+AGENTS.md
+CLAUDE.md
+
+# editor / misc
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# build / temp
+build/
+dist/
+tmp/
+temp/
+.cache/
+.out/
+out/
+vendor/flatcc/
+
+# logs
+*.log

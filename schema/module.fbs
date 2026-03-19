@@ -1,0 +1,37 @@
+namespace Module.v2;
+
+enum Type: ubyte {
+  UNKNOWN = 0,
+  KEY4 = 1,
+  RE = 2,
+  MAGKEY4 = 3,
+}
+
+enum Register: ubyte {
+  GET_TYPE = 0x00,
+  // 8 bytes for UID. This should be 12 bytes for accuracy, but according to
+  // minichlink, 8 bytes are enough to identify the device.
+  GET_UID = 0x01,
+  CHANGE_ADDR = 0x09,
+  GET_DATA = 0x0A,
+}
+
+enum MagKeyRegister: ubyte {
+  // use 12*4=48 bits (6 bytes)
+  GET_DATA_6_BYTES = 0x0A,  // same as Register.GET_DATA
+  // use 8*4=32 bits (4 bytes)
+  GET_DATA_4_BYTES = 0x10,
+  // use 4*4=16 bits (2 bytes)
+  GET_DATA_2_BYTES = 0x14,
+  // use 2*4=8 bits (1 byte)
+  GET_DATA_1_BYTE = 0x16,
+}
+
+// use 7-bit address, do not shift left
+enum Consts: ubyte {
+  STATIC_I2C_ADDRESS = 0x01,
+  DEFAULT_I2C_ADDRESS = 0x6E,
+
+  MIN_DYNAMIC_ADDRESS = 0x10,
+  MAX_DYNAMIC_ADDRESS = 0x6F,
+}
