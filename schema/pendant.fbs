@@ -73,6 +73,8 @@ enum KBC_ParamID: ubyte {
      KBC_re_resolution_16,
 
      KBC_magkey_data_bytes,
+     KBC_RESERVED_47,
+     KBC_mouse_layer_target,
 
      KBC_VALUE_ID_END,
 }
